@@ -1,0 +1,13 @@
+{
+  "name": "ModestIoT",
+  "version": "1.0.0",
+  "description": "Modest IoT Nano-framework (C++ Edition) — vendored copy. Event-driven / CQRS abstractions: Event, Command, Sensor, Actuator, Device.",
+  "keywords": "iot, framework, event-driven, cqrs, esp32",
+  "authors": [
+    { "name": "Angel Velasquez" }
+  ],
+  "license": "CC-BY-ND-4.0",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "headers": ["ModestIoT.h"]
+}
