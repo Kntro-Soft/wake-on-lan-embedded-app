@@ -1,0 +1,42 @@
+name: "🐛 Bug report"
+description: Report a firmware or Wake-on-LAN flow failure.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sent /on
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: ESP32 board
+      placeholder: "e.g. ESP32 DevKit v1"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, PlatformIO version, target PC details, router.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Serial monitor logs
+      description: Paste the 115200-baud output (WITHOUT your token or WiFi).
+      render: shell
+    validations:
+      required: false
