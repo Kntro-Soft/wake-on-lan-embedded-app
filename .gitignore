@@ -1,0 +1,44 @@
+# ==========================================================================
+#  wake-on-lan-embedded-app
+# ==========================================================================
+
+# --- Local secrets — NEVER commit ---
+.env
+.env.*
+!.env.example
+secrets.h
+arduino_secrets.h
+
+# --- PlatformIO ---
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# --- Build / binaries ---
+build/
+*.bin
+*.hex
+*.elf
+*.map
+
+# --- VS Code (only extensions.json is kept, it is shareable) ---
+.vscode/*
+!.vscode/extensions.json
+
+# --- JetBrains (CLion / IntelliJ) ---
+.idea/
+cmake-build-*/
+
+# --- Claude Code / local tooling ---
+.claude/
+
+# --- Static analysis / clangd / script Python ---
+.cache/
+compile_commands.json
+__pycache__/
+*.pyc
+
+# --- Operating system ---
+.DS_Store
+Thumbs.db
+desktop.ini
