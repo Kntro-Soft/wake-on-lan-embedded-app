@@ -1,0 +1,88 @@
+name: build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  build:
+    name: Build (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [esp32dev, esp32dev_debug]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install --upgrade "platformio==6.1.*"   # pinned version = reproducible builds
+
+      - name: Build ${{ matrix.environment }}
+        # Secrets come from GitHub Secrets as environment variables and
+        # platformio.ini picks them up with ${sysenv.*}. On fork PRs the secrets
+        # are not available: dummy values are used just to verify it COMPILES.
+        env:
+          WIFI_SSID: ${{ secrets.WIFI_SSID || 'dummy_ssid' }}
+          WIFI_PASSWORD: ${{ secrets.WIFI_PASSWORD || 'dummy_pass' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || '0:dummy' }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '0' }}
+          PC_MAC: ${{ secrets.PC_MAC || 'AA:BB:CC:DD:EE:FF' }}
+          PC_IP: ${{ secrets.PC_IP || '192.168.1.50' }}
+        run: pio run -e ${{ matrix.environment }}
+
+  test:
+    name: Native unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: pip install --upgrade "platformio==6.1.*"
+
+      - name: Run host tests
+        run: pio test -e native
+
+  static-analysis:
+    name: Static analysis (pio check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: pip install --upgrade "platformio==6.1.*"
+
+      - name: pio check (cppcheck)
+        # Dummy values: pio check also evaluates platformio.ini (${sysenv.*}).
+        env:
+          WIFI_SSID: dummy_ssid
+          WIFI_PASSWORD: dummy_pass
+          TELEGRAM_BOT_TOKEN: "0:dummy"
+          TELEGRAM_CHAT_ID: "0"
+          PC_MAC: "AA:BB:CC:DD:EE:FF"
+          PC_IP: "192.168.1.50"
+        run: pio check --skip-packages --fail-on-defect medium --fail-on-defect high
