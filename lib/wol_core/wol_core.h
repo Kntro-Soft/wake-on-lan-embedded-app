@@ -1,0 +1,61 @@
+/*
+ * wol_core — PURE logic of the Wake-on-LAN firmware, with no Arduino/WiFi
+ * dependencies. Living in isolation here, it can be compiled and tested on the
+ * host (the `native` environment, Unity) without an ESP32 or any hardware.
+ *
+ * It holds the decisions that do NOT touch peripherals:
+ *   - parsing/validation of the target PC's MAC,
+ *   - parsing of the IP (PC_IP) into octets,
+ *   - mapping of Telegram text (/on, /status, ...) to a command,
+ *   - online/offline decision from the ping result.
+ *
+ * The firmware (src/) CONSUMES these functions, so the tests validate the very
+ * same logic that runs on the board (a single source of truth).
+ */
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+namespace wol_core {
+
+// ─────────────────────────── Telegram commands ──────────────────────────────
+// Translation of the received text into a high-level intent. The communication
+// layer then maps each Wake/Status to its framework Command(id).
+enum class CommandKind {
+    None,    // unrecognized text
+    Wake,    // /on, /wake
+    Status,  // /status
+    Help,    // /start, /help
+};
+
+// Returns the intent associated with the text (nullptr -> None).
+CommandKind commandForText(const char* text);
+
+// ─────────────────────────────── Host status ────────────────────────────────
+enum class HostStatus {
+    Online,   // the PC answers the ping
+    Offline,  // no answer (powered off or still booting)
+};
+
+// Translates the ping boolean into the matching status.
+HostStatus hostStatusFromPing(bool alive);
+
+// ────────────────────────────── MAC parsing ─────────────────────────────────
+// Parses "AA:BB:CC:DD:EE:FF" (separator ':' or '-') into 6 bytes.
+// Strict: exactly 6 groups of 2 hex digits, with no leftovers.
+// Returns true and fills `out` only if the format is valid.
+bool parseMac(const char* text, uint8_t out[6]);
+
+// Same as parseMac but without materializing the bytes (format check only).
+bool isValidMac(const char* text);
+
+// ───────────────────────────── IPv4 parsing ─────────────────────────────────
+// Parses "192.168.1.50" into 4 octets (each 0-255, 1-3 digits).
+// Returns true and fills `out` only if the format is valid.
+bool parseIpv4(const char* text, uint8_t out[4]);
+
+// Same as parseIpv4 but format check only.
+bool isValidIpv4(const char* text);
+
+}  // namespace wol_core

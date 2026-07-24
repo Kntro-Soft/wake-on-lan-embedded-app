@@ -1,0 +1,13 @@
+{
+  "name": "wol_core",
+  "version": "1.0.0",
+  "description": "Pure logic (no Arduino/WiFi) of the Wake-on-LAN firmware: MAC and IPv4 parsing/validation, Telegram command mapping and the online/offline decision. Compiles and is tested on the host (native environment, Unity).",
+  "keywords": "wake-on-lan, parsing, mac, ipv4, unit-testing, native",
+  "authors": [
+    { "name": "Kntro-Soft" }
+  ],
+  "license": "Apache-2.0",
+  "frameworks": "*",
+  "platforms": "*",
+  "headers": ["wol_core.h"]
+}
