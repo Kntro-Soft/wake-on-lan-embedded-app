@@ -1,0 +1,11 @@
+/*
+ * app_commands.h — application command IDs.
+ *
+ * Shared contract between the communication layer (Telegram), which translates
+ * text -> Command, and WakeOnLanDevice, which routes each Command to its
+ * actuator. Keep in sync with the commands exposed by the bot.
+ */
+#pragma once
+
+static const int CMD_WAKE_ID   = 0;  // /on      -> send magic packet
+static const int CMD_STATUS_ID = 1;  // /status  -> ping the PC
