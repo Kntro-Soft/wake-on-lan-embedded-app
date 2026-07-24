@@ -1,0 +1,94 @@
+# Architecture
+
+This firmware follows the **Modest IoT Nano-framework** (Angel Velasquez): an
+*event-driven* pattern inspired by CQRS with two parallel flows.
+
+- **Commands (output):** something orders "do this" → a `CommandHandler` executes it.
+- **Events (input):** something detects "this happened" → an `EventHandler` reacts.
+
+A `Device` composes sensors and actuators, receives the `Command`s from the
+communication layer and reacts to the `Event`s of its sensors.
+
+```mermaid
+classDiagram
+    class Device {
+        <<abstract>>
+        +on(Event)
+        +handle(Command)
+    }
+    class ICommunication {
+        <<interface>>
+        +handle()
+        +notify(msg)
+    }
+    Device <|-- WakeOnLanDevice
+    Actuator <|-- WakeOnLanActuator
+    Sensor <|-- PingSensor
+    ICommunication <|.. TelegramManager
+    WakeOnLanDevice --> WakeOnLanActuator : handle(Command)
+    WakeOnLanDevice --> PingSensor : checkStatus()
+    WakeOnLanDevice --> ICommunication : notify()
+    TelegramManager --> Device : Command
+```
+
+## Layers and folders
+
+```
+include/config/     build_config.h  -> validates and injects secrets (compile-time)
+                    app_commands.h  -> shared command IDs (contract)
+lib/ModestIoT/      vendored framework (DO NOT modify; CC BY-ND 4.0)
+                    EventHandler · CommandHandler · Sensor · Actuator · Device
+lib/wol_core/       pure logic (no Arduino/WiFi), host-testable with Unity
+src/
+  communication/    ICommunication (interface)  ->  TelegramManager (implementation)
+  actuators/        WakeOnLanActuator  -> emits the UDP magic packet
+  sensors/          PingSensor         -> ICMP ping -> Event
+  device/           WakeOnLanDevice    -> composes and routes
+  main.cpp          minimal setup()/loop()
+```
+
+The communication layer is **injected by interface** (`ICommunication*`) into the
+`Device`: the device does not know whether the transport is Telegram, MQTT or
+HTTP; it only receives `Command`s and publishes notifications. Swapping the
+transport does not touch the logic.
+
+## Concept mapping
+
+| Modest IoT concept  | In this project        | File                             |
+|---------------------|------------------------|----------------------------------|
+| `Device`            | `WakeOnLanDevice`      | `src/device/`                    |
+| `Actuator`          | `WakeOnLanActuator`    | `src/actuators/`                 |
+| `Sensor`            | `PingSensor`           | `src/sensors/`                   |
+| `Command`           | `CMD_WAKE`, `CMD_STATUS` | `include/config/app_commands.h` |
+| `Event`             | `HOST_ONLINE/OFFLINE`  | `src/sensors/PingSensor.h`       |
+| Transport           | `TelegramManager`      | `src/communication/`             |
+
+## `/on` flow (power on)
+
+```
+Telegram "/on"
+  -> TelegramManager (filters chat_id) -> commandHandler->handle(Command(CMD_WAKE))
+    -> WakeOnLanDevice::handle -> WakeOnLanActuator::handle(WAKE_COMMAND)
+      -> sendMagicPacket(MAC)  [UDP broadcast, port 9]
+    -> comm->notify("Magic packet sent...")
+```
+
+## `/status` flow (query)
+
+```
+Telegram "/status"
+  -> TelegramManager -> handle(Command(CMD_STATUS))
+    -> WakeOnLanDevice::handle -> PingSensor::checkStatus()
+      -> Ping.ping(IP) -> on(HOST_ONLINE_EVENT | HOST_OFFLINE_EVENT)
+        -> WakeOnLanDevice::on(Event) -> comm->notify("The PC is ON/OFF")
+```
+
+## How to add a new command
+
+1. Define its ID in `include/config/app_commands.h`.
+2. Map the text in `TelegramManager::processMessages`.
+3. Route it in `WakeOnLanDevice::handle`, delegating to an actuator/sensor.
+4. Document the command in `README.md` and `docs/telegram-setup.md`.
+
+> Rule: the logic lives in the `Device`/actuator/sensor classes. `main.cpp` only
+> connects WiFi and calls `device.update()`.
