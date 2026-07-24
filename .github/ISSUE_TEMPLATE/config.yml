@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or setup help
+    url: https://github.com/Kntro-Soft/wake-on-lan-embedded-app/discussions
+    about: For usage questions, WoL/BIOS or setup, use Discussions.
+  - name: Security report
+    url: https://github.com/Kntro-Soft/wake-on-lan-embedded-app/security/advisories/new
+    about: Do not open a public issue; report vulnerabilities privately.
