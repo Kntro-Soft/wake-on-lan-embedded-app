@@ -5,7 +5,8 @@ Thanks for your interest! This document describes how to work on
 
 ## Requirements
 
-- [PlatformIO](https://platformio.org/) (CLI or the VS Code extension)
+- **PlatformIO Core** — install instructions in the
+  [README](../README.md#toolchain-setup) (standalone CLI or VS Code extension)
 - Git
 - An ESP32 board to test on real hardware
 

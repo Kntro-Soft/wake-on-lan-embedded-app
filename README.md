@@ -17,6 +17,7 @@ this with a remote-desktop tool (e.g. AnyDesk with unattended access).
 
 ## Requirements
 
+- **PlatformIO Core** on your machine — see [Toolchain setup](#toolchain-setup) below.
 - An **ESP32** board.
 - The PC and the ESP32 on the **same LAN / subnet** (the magic packet is a
   broadcast and routers do not forward it across subnets).
@@ -25,6 +26,55 @@ this with a remote-desktop tool (e.g. AnyDesk with unattended access).
   [docs/pc-setup.md](docs/pc-setup.md).
 - A Telegram bot token and your chat id — see
   [docs/telegram-setup.md](docs/telegram-setup.md).
+
+## Toolchain setup
+
+This project is built with **PlatformIO Core**, the build engine behind
+PlatformIO. Everything else (board, framework, libraries) is already declared in
+[`platformio.ini`](platformio.ini) and is downloaded automatically on the first
+build — there is nothing to install by hand.
+
+Install Core with **either** official method:
+
+### Option A — Standalone CLI
+
+```bash
+python -m pip install --user platformio
+```
+
+Or use the [official installer script](https://docs.platformio.org/en/latest/core/installation/installation-methods.html).
+
+### Option B — VS Code extension
+
+Install the **PlatformIO IDE** extension (`platformio.platformio-ide`). It
+downloads Core automatically into `~/.platformio/penv`.
+
+> Note: the extension deliberately does **not** add `pio` to your system PATH.
+> The command is available inside VS Code's integrated terminal, but not in a
+> standalone shell. The build scripts handle both cases (see below).
+
+### Verify
+
+```bash
+pio --version
+```
+
+If your shell does not recognize `pio` after installing, either use VS Code's
+integrated terminal or add Core to your PATH:
+
+```bash
+# Windows (PowerShell), then reopen the terminal
+[Environment]::SetEnvironmentVariable("PATH", $env:PATH + ";$env:USERPROFILE\.platformio\penv\Scripts", "User")
+```
+
+```bash
+# Linux / macOS, then reopen the terminal
+echo 'export PATH="$PATH:$HOME/.platformio/penv/bin"' >> ~/.profile
+```
+
+The `scripts/build.*` wrappers do not require this: they use `pio` when it is on
+PATH and otherwise fall back to the default install location, so both setups
+above work out of the box.
 
 ## Quick start
 
