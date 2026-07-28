@@ -1,0 +1,6 @@
+# Default code owners. Their review is required on PRs.
+# Replace @Kntro-Soft/maintainers with the real users/team.
+*                    @Kntro-Soft/maintainers
+
+# The vendored framework must not be modified (CC BY-ND 4.0).
+/lib/ModestIoT/      @Kntro-Soft/maintainers

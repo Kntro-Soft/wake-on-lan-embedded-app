@@ -1,0 +1,18 @@
+wake-on-lan-embedded-app
+Copyright 2026 Kntro-Soft
+
+This product includes software developed by Kntro-Soft, licensed under the
+Apache License, Version 2.0.
+
+------------------------------------------------------------------------------
+Third-party components
+------------------------------------------------------------------------------
+
+Modest IoT Nano-framework (C++ Edition)
+  Author: Angel Velasquez
+  License: CC BY-ND 4.0 (Creative Commons Attribution-NoDerivatives 4.0)
+  Location in this repo: lib/ModestIoT/ (vendored verbatim, unmodified)
+  Reference: https://github.com/avelasquezn/Modest-IoT-Nano-framework-Cpp
+
+The framework files are NOT covered by the Apache-2.0 license of this project.
+See lib/ModestIoT/LICENSE for their terms.

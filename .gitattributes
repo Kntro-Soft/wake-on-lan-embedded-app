@@ -1,0 +1,31 @@
+# Normalize to LF inside the repo (avoids CRLF noise when working on Windows).
+* text=auto eol=lf
+
+*.c    text
+*.cpp  text
+*.h    text
+*.hpp  text
+*.ino  text
+*.py   text
+*.md   text
+*.txt  text
+*.json text
+*.ini  text
+*.csv  text
+*.yml  text
+*.yaml text
+
+# Scripts: force the correct line ending per platform.
+*.sh   text eol=lf
+*.ps1  text eol=crlf
+
+# Binaries (no diff, no EOL conversion).
+*.png  binary
+*.jpg  binary
+*.pdf  binary
+*.bin  binary
+*.elf  binary
+*.zip  binary
+
+# The vendored framework does not count towards GitHub's language statistics.
+lib/ModestIoT/** linguist-vendored
