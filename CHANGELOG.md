@@ -17,5 +17,6 @@ and the versioning follows [Semantic Versioning](https://semver.org/).
 - Secret management via `.env` + `build_flags` (`${sysenv.*}`) with compile-time
   validation.
 - Build scripts for Windows (`build.ps1`) and Linux/macOS (`build.sh`).
-- Documentation: README, Telegram bot guide, CONTRIBUTING, SECURITY.
+- Documentation: README, target PC setup guide (MAC, stable IP, BIOS/Windows
+  Wake-on-LAN options), Telegram bot guide, CONTRIBUTING, SECURITY.
 - GitHub Actions CI (PlatformIO build matrix + native tests + cppcheck static analysis).
