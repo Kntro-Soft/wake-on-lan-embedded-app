@@ -9,6 +9,9 @@ and the versioning follows [Semantic Versioning](https://semver.org/).
 ### Added
 - ESP32 firmware that powers on a PC via Wake-on-LAN when it receives `/on` on Telegram.
 - `/status` command that pings the PC and reports whether it is on.
+- `/config` command reporting the active MAC, target IP and WiFi signal.
+- `/setip <ip>` command to re-target `/status` at runtime, persisted in NVS flash
+  so it survives reboots and overrides the compile-time `PC_IP`.
 - Authorized `chat_id` filter as a security layer.
 - Automatic WiFi reconnection.
 - Architecture based on the Modest IoT Nano-framework (Device/Actuator/Sensor).

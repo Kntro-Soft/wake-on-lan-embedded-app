@@ -7,14 +7,14 @@
  */
 #pragma once
 
-#include "CommandHandler.h"
+#include "IAppCommandHandler.h"
 #include <Arduino.h>
 
 class ICommunication {
 public:
     virtual void begin() = 0;
-    virtual void handle() = 0;                                    // poll for messages (in loop)
-    virtual void setCommandHandler(CommandHandler* handler) = 0;  // whom to deliver Commands to
-    virtual void notify(const String& message) = 0;               // reply to the user
+    virtual void handle() = 0;                                       // poll for messages (in loop)
+    virtual void setCommandHandler(IAppCommandHandler* handler) = 0;  // whom to deliver Commands to
+    virtual void notify(const String& message) = 0;                  // reply to the user
     virtual ~ICommunication() = default;
 };

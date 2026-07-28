@@ -65,6 +65,60 @@ void test_command_null_is_none(void) {
     assertCommand(CommandKind::None, nullptr);
 }
 
+// ──────────────────────── parseCommand (arguments) ──────────────────────────
+
+void test_parse_setip_extracts_argument(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/setip 192.168.18.50");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::SetIp), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("192.168.18.50", c.arg);
+}
+
+void test_parse_setip_trims_surrounding_blanks(void) {
+    // Extra spaces must not reach the IPv4 validator, which rejects them.
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/setip   192.168.18.50  ");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::SetIp), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("192.168.18.50", c.arg);
+    TEST_ASSERT_TRUE(wol_core::isValidIpv4(c.arg));
+}
+
+void test_parse_setip_without_argument_is_empty(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/setip");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::SetIp), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("", c.arg);
+}
+
+void test_parse_config_maps_to_config(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/config");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::Config), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("", c.arg);
+}
+
+void test_parse_argumentless_command_keeps_arg_empty(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/status");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::Status), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("", c.arg);
+}
+
+void test_parse_oversized_argument_is_dropped(void) {
+    // Longer than MaxCommandArgSize: dropped, so validation rejects it downstream
+    // instead of silently truncating into a different address.
+    const wol_core::ParsedCommand c =
+        wol_core::parseCommand("/setip 192.168.18.50000000000000000000000000000000");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::SetIp), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("", c.arg);
+}
+
+void test_parse_unknown_command_with_argument_is_none(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/foo bar");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::None), static_cast<int>(c.kind));
+}
+
+void test_parse_null_is_none(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand(nullptr);
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::None), static_cast<int>(c.kind));
+    TEST_ASSERT_EQUAL_STRING("", c.arg);
+}
+
 // ────────────────────────── hostStatusFromPing ──────────────────────────────
 
 void test_ping_alive_is_online(void) {
@@ -167,6 +221,16 @@ int main(int /*argc*/, char** /*argv*/) {
     RUN_TEST(test_command_is_case_sensitive);
     RUN_TEST(test_command_requires_leading_slash);
     RUN_TEST(test_command_null_is_none);
+
+    // parseCommand (arguments)
+    RUN_TEST(test_parse_setip_extracts_argument);
+    RUN_TEST(test_parse_setip_trims_surrounding_blanks);
+    RUN_TEST(test_parse_setip_without_argument_is_empty);
+    RUN_TEST(test_parse_config_maps_to_config);
+    RUN_TEST(test_parse_argumentless_command_keeps_arg_empty);
+    RUN_TEST(test_parse_oversized_argument_is_dropped);
+    RUN_TEST(test_parse_unknown_command_with_argument_is_none);
+    RUN_TEST(test_parse_null_is_none);
 
     // hostStatusFromPing
     RUN_TEST(test_ping_alive_is_online);

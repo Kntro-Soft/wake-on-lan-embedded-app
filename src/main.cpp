@@ -10,9 +10,11 @@
 #include "config/build_config.h"
 #include "communication/TelegramManager.h"
 #include "device/WakeOnLanDevice.h"
+#include "storage/ConfigStore.h"
 
 TelegramManager telegram(Config::TelegramBotToken, Config::TelegramChatId);
-WakeOnLanDevice device(&telegram, Config::PcMac, Config::pcIp());
+ConfigStore configStore;
+WakeOnLanDevice device(&telegram, &configStore, Config::PcMac, Config::pcIp());
 
 static void connectWiFi() {
     WiFi.mode(WIFI_STA);

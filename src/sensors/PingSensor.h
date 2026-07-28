@@ -20,6 +20,10 @@ public:
 
     void checkStatus();  // pings and emits the matching event
 
+    // The target can change at runtime (/setip), so it is not fixed at construction.
+    void setTargetIp(IPAddress ip) { targetIp = ip; }
+    IPAddress getTargetIp() const { return targetIp; }
+
 private:
     IPAddress targetIp;
 };

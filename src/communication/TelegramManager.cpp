@@ -12,7 +12,7 @@ void TelegramManager::begin() {
     secureClient.setInsecure();  // plain TLS against the Telegram API
 }
 
-void TelegramManager::setCommandHandler(CommandHandler* handler) {
+void TelegramManager::setCommandHandler(IAppCommandHandler* handler) {
     commandHandler = handler;
 }
 
@@ -42,22 +42,31 @@ void TelegramManager::processMessages(int count) {
         }
         if (commandHandler == nullptr) continue;
 
-        // Text -> intent is decided by wol_core (the same code we test).
-        switch (wol_core::commandForText(text.c_str())) {
+        // Text -> intent (and argument) is decided by wol_core, the same code we test.
+        const wol_core::ParsedCommand parsed = wol_core::parseCommand(text.c_str());
+        switch (parsed.kind) {
             case wol_core::CommandKind::Wake:
-                commandHandler->handle(Command(CMD_WAKE_ID));      // the Device confirms
+                commandHandler->handle(Command(CMD_WAKE_ID), parsed.arg);
                 break;
             case wol_core::CommandKind::Status:
-                commandHandler->handle(Command(CMD_STATUS_ID));    // the Device replies
+                commandHandler->handle(Command(CMD_STATUS_ID), parsed.arg);
+                break;
+            case wol_core::CommandKind::SetIp:
+                commandHandler->handle(Command(CMD_SET_IP_ID), parsed.arg);
+                break;
+            case wol_core::CommandKind::Config:
+                commandHandler->handle(Command(CMD_CONFIG_ID), parsed.arg);
                 break;
             case wol_core::CommandKind::Help:
                 notify("Wake-on-LAN ESP32\n"
                        "/on - Power up the PC\n"
                        "/status - Check whether the PC is on\n"
+                       "/config - Show the active configuration\n"
+                       "/setip <ip> - Change the target IP (saved to flash)\n"
                        "/help - This help");
                 break;
             case wol_core::CommandKind::None:
-                notify("I did not understand. Use /on, /status or /help.");
+                notify("I did not understand. Use /on, /status, /config or /help.");
                 break;
         }
     }

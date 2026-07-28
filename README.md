@@ -108,11 +108,28 @@ at build time through `build_flags` (`${sysenv.*}`).
 
 ## Commands
 
-| Command   | Action                                     |
-|-----------|--------------------------------------------|
-| `/on`     | Send the magic packet to power up the PC.  |
-| `/status` | Ping the PC and report whether it is on.   |
-| `/help`   | Show the available commands.               |
+| Command       | Action                                                    |
+|---------------|-----------------------------------------------------------|
+| `/on`         | Send the magic packet to power up the PC.                 |
+| `/status`     | Ping the PC and report whether it is on.                  |
+| `/config`     | Show the active configuration (MAC, target IP, WiFi).     |
+| `/setip <ip>` | Change the target IP and save it to flash.                |
+| `/help`       | Show the available commands.                              |
+
+`/setip` exists because only `/status` depends on the IP — the magic packet is a
+broadcast matched by MAC, so waking the PC never needs it. If your PC's DHCP
+lease changes, `/status` starts reporting on the wrong host, and `/setip` fixes
+that from your phone without reflashing:
+
+```
+/setip 192.168.1.77
+  -> Target IP updated to 192.168.1.77 and saved to flash.
+```
+
+The value is stored in the ESP32's NVS flash, so it survives reboots and takes
+precedence over `PC_IP` from `.env`. A stable IP (see
+[docs/pc-setup.md](docs/pc-setup.md)) is still the proper fix; `/setip` is the
+escape hatch.
 
 ## Build, upload and test
 
