@@ -37,6 +37,8 @@ bot and paste:
 ```
 on - Power up the PC (sends the magic packet)
 status - Check whether the PC is on
+config - Show the active configuration
+setip - Change the target IP, e.g. /setip 192.168.1.50
 help - Show help
 ```
 

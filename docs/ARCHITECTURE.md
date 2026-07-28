@@ -41,10 +41,38 @@ lib/ModestIoT/      vendored framework (DO NOT modify; CC BY-ND 4.0)
 lib/wol_core/       pure logic (no Arduino/WiFi), host-testable with Unity
 src/
   communication/    ICommunication (interface)  ->  TelegramManager (implementation)
+                    IAppCommandHandler -> Commands that carry a text argument
   actuators/        WakeOnLanActuator  -> emits the UDP magic packet
   sensors/          PingSensor         -> ICMP ping -> Event
+  storage/          ConfigStore        -> runtime config persisted in NVS flash
   device/           WakeOnLanDevice    -> composes and routes
   main.cpp          minimal setup()/loop()
+```
+
+## Commands with arguments
+
+The framework's `Command` carries only an `int id`, and `lib/ModestIoT/` is
+vendored read-only (CC BY-ND 4.0), so it cannot grow a payload. Commands such as
+`/setip 192.168.1.50` therefore travel through `IAppCommandHandler`, an interface
+in our own layer that adds `handle(Command, const char* arg)`.
+
+It deliberately does **not** derive from `CommandHandler`: `Device` already does,
+and inheriting it twice would make the base ambiguous in `WakeOnLanDevice`.
+
+Splitting the text into command and argument is pure logic, so it lives in
+`wol_core::parseCommand()` and is covered by the host tests.
+
+## Runtime configuration
+
+`ConfigStore` persists values in the ESP32's NVS flash. The compile-time values
+from `.env` act as defaults; anything stored in NVS overrides them at `begin()`.
+This is what makes `/setip` survive a reboot.
+
+```
+/setip 192.168.1.77
+  -> wol_core::parseIpv4()  valid?
+     -> yes: ConfigStore::setPcIp() + PingSensor::setTargetIp()
+     -> no:  "Invalid IP. Expected format: /setip 192.168.1.50"
 ```
 
 The communication layer is **injected by interface** (`ICommunication*`) into the

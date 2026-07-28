@@ -110,7 +110,22 @@ address to a guest device before your PC boots.
 # Run as Administrator. Adjust the values to your network.
 New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.1.50 `
                  -PrefixLength 24 -DefaultGateway 192.168.1.1
-Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.1.1
+```
+
+> ⚠️ Check your current DNS before touching it. If `Get-NetIPConfiguration`
+> reports loopback resolvers (`127.0.0.x`), a local DNS filter or VPN client is
+> handling name resolution, and pointing DNS at the router would break it.
+> Setting only the IP as above leaves DNS untouched, which is what you want.
+> Add this line **only** if you were using the router as your DNS server:
+>
+> ```powershell
+> Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.1.1
+> ```
+
+To go back to DHCP at any time:
+
+```powershell
+Set-NetIPInterface -InterfaceAlias "Ethernet" -Dhcp Enabled
 ```
 
 ### Which one to pick
@@ -223,7 +238,7 @@ PC_IP=192.168.1.50
 | `/on` does nothing, PC never wakes | WoL disabled in BIOS, or Fast Startup still on. |
 | Worked from sleep, not from full shutdown | Fast Startup, or the BIOS only wakes from S3. |
 | `/status` always says OFF, but the PC is on | Firewall blocking ICMP (see step 4). |
-| `/status` says ON when the PC is off | The IP was reassigned to another device — fix the reservation (step 3). |
+| `/status` says ON when the PC is off | The IP was reassigned to another device — fix the reservation (step 3). Send `/setip <new-ip>` for an immediate workaround. |
 | Ethernet LED off when PC is shut down | The NIC is not powered in S5; check BIOS "Deep Sleep" / ErP settings and disable them. |
 | Nothing works after moving the ESP32 | The ESP32 must be on the **same subnet**: broadcasts do not cross routers. |
 

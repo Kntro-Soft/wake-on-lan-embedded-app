@@ -15,17 +15,58 @@ int hexValue(char c) {
 
 bool isMacSeparator(char c) { return c == ':' || c == '-'; }
 
+bool isBlank(char c) { return c == ' ' || c == '\t'; }
+
+// Compares the [start, start+len) slice against a NUL-terminated literal.
+bool tokenEquals(const char* start, std::size_t len, const char* literal) {
+    return std::strlen(literal) == len && std::strncmp(start, literal, len) == 0;
+}
+
+CommandKind kindForToken(const char* token, std::size_t len) {
+    if (tokenEquals(token, len, "/on") || tokenEquals(token, len, "/wake"))
+        return CommandKind::Wake;
+    if (tokenEquals(token, len, "/status"))
+        return CommandKind::Status;
+    if (tokenEquals(token, len, "/start") || tokenEquals(token, len, "/help"))
+        return CommandKind::Help;
+    if (tokenEquals(token, len, "/setip"))
+        return CommandKind::SetIp;
+    if (tokenEquals(token, len, "/config"))
+        return CommandKind::Config;
+    return CommandKind::None;
+}
+
 }  // namespace
 
+ParsedCommand parseCommand(const char* text) {
+    ParsedCommand parsed = {CommandKind::None, {0}};
+    if (text == nullptr) return parsed;
+
+    // The command token runs until the first blank (or the end of the text).
+    const char* tokenEnd = text;
+    while (*tokenEnd != '\0' && !isBlank(*tokenEnd)) ++tokenEnd;
+
+    parsed.kind = kindForToken(text, static_cast<std::size_t>(tokenEnd - text));
+    if (parsed.kind == CommandKind::None) return parsed;
+
+    // Skip the blanks separating the command from its argument.
+    const char* argStart = tokenEnd;
+    while (isBlank(*argStart)) ++argStart;
+
+    // Trim trailing blanks so a stray space does not invalidate the value.
+    const char* argEnd = argStart + std::strlen(argStart);
+    while (argEnd > argStart && isBlank(*(argEnd - 1))) --argEnd;
+
+    const std::size_t argLen = static_cast<std::size_t>(argEnd - argStart);
+    if (argLen > 0 && argLen < MaxCommandArgSize) {
+        std::memcpy(parsed.arg, argStart, argLen);
+        parsed.arg[argLen] = '\0';
+    }
+    return parsed;
+}
+
 CommandKind commandForText(const char* text) {
-    if (text == nullptr) return CommandKind::None;
-    if (std::strcmp(text, "/on") == 0 || std::strcmp(text, "/wake") == 0)
-        return CommandKind::Wake;
-    if (std::strcmp(text, "/status") == 0)
-        return CommandKind::Status;
-    if (std::strcmp(text, "/start") == 0 || std::strcmp(text, "/help") == 0)
-        return CommandKind::Help;
-    return CommandKind::None;
+    return parseCommand(text).kind;
 }
 
 HostStatus hostStatusFromPing(bool alive) {

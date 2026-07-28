@@ -21,15 +21,36 @@ namespace wol_core {
 
 // ─────────────────────────── Telegram commands ──────────────────────────────
 // Translation of the received text into a high-level intent. The communication
-// layer then maps each Wake/Status to its framework Command(id).
+// layer then maps each intent to its framework Command(id).
 enum class CommandKind {
     None,    // unrecognized text
     Wake,    // /on, /wake
     Status,  // /status
     Help,    // /start, /help
+    SetIp,   // /setip <ipv4>   (carries an argument)
+    Config,  // /config
 };
 
-// Returns the intent associated with the text (nullptr -> None).
+// Maximum length of a command argument, including the terminator. An IPv4
+// address needs 16 and a MAC 18, so this leaves room without heap allocation.
+constexpr std::size_t MaxCommandArgSize = 32;
+
+// A command plus its optional argument.
+//
+// `arg` is a copy, not a pointer into the input: the caller can keep it after
+// the original text is gone. It is empty for commands that take no argument,
+// and also when the argument was too long to fit (which no valid IPv4 or MAC
+// ever is, so downstream validation rejects it with a clear message).
+struct ParsedCommand {
+    CommandKind kind;
+    char arg[MaxCommandArgSize];
+};
+
+// Splits the text into command and argument. Surrounding blanks around the
+// argument are trimmed, so "/setip  192.168.1.50 " parses cleanly.
+ParsedCommand parseCommand(const char* text);
+
+// Convenience wrapper for callers that do not care about the argument.
 CommandKind commandForText(const char* text);
 
 // ─────────────────────────────── Host status ────────────────────────────────
