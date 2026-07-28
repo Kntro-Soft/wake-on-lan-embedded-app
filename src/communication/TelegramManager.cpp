@@ -57,12 +57,20 @@ void TelegramManager::processMessages(int count) {
             case wol_core::CommandKind::Config:
                 commandHandler->handle(Command(CMD_CONFIG_ID), parsed.arg);
                 break;
+            case wol_core::CommandKind::Uptime:
+                commandHandler->handle(Command(CMD_UPTIME_ID), parsed.arg);
+                break;
+            case wol_core::CommandKind::Reboot:
+                commandHandler->handle(Command(CMD_REBOOT_ID), parsed.arg);
+                break;
             case wol_core::CommandKind::Help:
                 notify("Wake-on-LAN ESP32\n"
                        "/on - Power up the PC\n"
                        "/status - Check whether the PC is on\n"
                        "/config - Show the active configuration\n"
                        "/setip <ip> - Change the target IP (saved to flash)\n"
+                       "/uptime - Show ESP32 uptime and last reset reason\n"
+                       "/reboot - Restart the ESP32\n"
                        "/help - This help");
                 break;
             case wol_core::CommandKind::None:

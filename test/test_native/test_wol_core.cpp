@@ -93,6 +93,16 @@ void test_parse_config_maps_to_config(void) {
     TEST_ASSERT_EQUAL_STRING("", c.arg);
 }
 
+void test_parse_uptime_maps_to_uptime(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/uptime");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::Uptime), static_cast<int>(c.kind));
+}
+
+void test_parse_reboot_maps_to_reboot(void) {
+    const wol_core::ParsedCommand c = wol_core::parseCommand("/reboot");
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::Reboot), static_cast<int>(c.kind));
+}
+
 void test_parse_argumentless_command_keeps_arg_empty(void) {
     const wol_core::ParsedCommand c = wol_core::parseCommand("/status");
     TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandKind::Status), static_cast<int>(c.kind));
@@ -207,6 +217,44 @@ void test_ipv4_rejects_bad_formats(void) {
     TEST_ASSERT_FALSE(wol_core::isValidIpv4("192.168.1.-1"));    // sign
 }
 
+// ─────────────────────────────── computeUptime ──────────────────────────────
+
+void test_uptime_seconds_only(void) {
+    const wol_core::Uptime u = wol_core::computeUptime(45);
+    TEST_ASSERT_EQUAL_UINT32(0, u.days);
+    TEST_ASSERT_EQUAL_UINT8(0, u.hours);
+    TEST_ASSERT_EQUAL_UINT8(0, u.minutes);
+}
+
+void test_uptime_hours_and_minutes(void) {
+    // 2h 5m 30s
+    const wol_core::Uptime u = wol_core::computeUptime(2 * 3600 + 5 * 60 + 30);
+    TEST_ASSERT_EQUAL_UINT32(0, u.days);
+    TEST_ASSERT_EQUAL_UINT8(2, u.hours);
+    TEST_ASSERT_EQUAL_UINT8(5, u.minutes);
+}
+
+void test_uptime_multiple_days(void) {
+    // 3d 4h 12m
+    const wol_core::Uptime u = wol_core::computeUptime(3UL * 86400 + 4UL * 3600 + 12UL * 60);
+    TEST_ASSERT_EQUAL_UINT32(3, u.days);
+    TEST_ASSERT_EQUAL_UINT8(4, u.hours);
+    TEST_ASSERT_EQUAL_UINT8(12, u.minutes);
+}
+
+// ────────────────────────────── resetReasonText ─────────────────────────────
+
+void test_reset_reason_known_values(void) {
+    TEST_ASSERT_EQUAL_STRING("Power-on", wol_core::resetReasonText(1));
+    TEST_ASSERT_EQUAL_STRING("Brownout (power dip)", wol_core::resetReasonText(9));
+    TEST_ASSERT_EQUAL_STRING("Task watchdog", wol_core::resetReasonText(6));
+}
+
+void test_reset_reason_out_of_range_is_unknown(void) {
+    TEST_ASSERT_EQUAL_STRING("Unknown", wol_core::resetReasonText(-1));
+    TEST_ASSERT_EQUAL_STRING("Unknown", wol_core::resetReasonText(999));
+}
+
 // ─────────────────────────────── runner ─────────────────────────────────────
 
 int main(int /*argc*/, char** /*argv*/) {
@@ -227,6 +275,8 @@ int main(int /*argc*/, char** /*argv*/) {
     RUN_TEST(test_parse_setip_trims_surrounding_blanks);
     RUN_TEST(test_parse_setip_without_argument_is_empty);
     RUN_TEST(test_parse_config_maps_to_config);
+    RUN_TEST(test_parse_uptime_maps_to_uptime);
+    RUN_TEST(test_parse_reboot_maps_to_reboot);
     RUN_TEST(test_parse_argumentless_command_keeps_arg_empty);
     RUN_TEST(test_parse_oversized_argument_is_dropped);
     RUN_TEST(test_parse_unknown_command_with_argument_is_none);
@@ -247,6 +297,15 @@ int main(int /*argc*/, char** /*argv*/) {
     RUN_TEST(test_ipv4_valid_parses_octets);
     RUN_TEST(test_ipv4_boundaries);
     RUN_TEST(test_ipv4_rejects_bad_formats);
+
+    // computeUptime
+    RUN_TEST(test_uptime_seconds_only);
+    RUN_TEST(test_uptime_hours_and_minutes);
+    RUN_TEST(test_uptime_multiple_days);
+
+    // resetReasonText
+    RUN_TEST(test_reset_reason_known_values);
+    RUN_TEST(test_reset_reason_out_of_range_is_unknown);
 
     return UNITY_END();
 }

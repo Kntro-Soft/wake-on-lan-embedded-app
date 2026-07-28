@@ -62,6 +62,16 @@ and inheriting it twice would make the base ambiguous in `WakeOnLanDevice`.
 Splitting the text into command and argument is pure logic, so it lives in
 `wol_core::parseCommand()` and is covered by the host tests.
 
+## Diagnostics (`/uptime`, `/config`)
+
+Formatting the uptime breakdown (days/hours/minutes) and translating the
+ESP-IDF reset reason into text are both pure logic, so they live in
+`wol_core::computeUptime()` and `wol_core::resetReasonText()` and are
+host-tested. `resetReasonText()` takes a plain `int` rather than
+`esp_reset_reason_t` on purpose: including `esp_system.h` would drag an
+ESP-IDF dependency into `wol_core`, breaking the `native` build. Instead it
+mirrors the enum's values positionally, which is stable IDF ABI.
+
 ## Runtime configuration
 
 `ConfigStore` persists values in the ESP32's NVS flash. The compile-time values

@@ -29,6 +29,8 @@ enum class CommandKind {
     Help,    // /start, /help
     SetIp,   // /setip <ipv4>   (carries an argument)
     Config,  // /config
+    Uptime,  // /uptime
+    Reboot,  // /reboot
 };
 
 // Maximum length of a command argument, including the terminator. An IPv4
@@ -78,5 +80,26 @@ bool parseIpv4(const char* text, uint8_t out[4]);
 
 // Same as parseIpv4 but format check only.
 bool isValidIpv4(const char* text);
+
+// ────────────────────────── Diagnostics formatting ──────────────────────────
+// Breaks a total uptime (in whole seconds, e.g. millis()/1000) into days, hours
+// and minutes for display. Seconds are dropped: /uptime is a coarse health
+// check, not a stopwatch.
+struct Uptime {
+    uint32_t days;
+    uint8_t hours;
+    uint8_t minutes;
+};
+Uptime computeUptime(uint32_t totalSeconds);
+
+// Human-readable reason for the last reset/reboot.
+//
+// `rawReason` takes the numeric value of ESP-IDF's esp_reset_reason_t. wol_core
+// stays framework-agnostic (no esp-idf headers, so it builds on the `native`
+// host target), so the enum is not included here; instead this mirrors its
+// values positionally (0=UNKNOWN .. 10=SDIO per IDF's esp_system.h), which is
+// stable ABI across IDF versions. Unknown/out-of-range values fall back to
+// "Unknown".
+const char* resetReasonText(int rawReason);
 
 }  // namespace wol_core
