@@ -21,10 +21,8 @@ this with a remote-desktop tool (e.g. AnyDesk with unattended access).
 - The PC and the ESP32 on the **same LAN / subnet** (the magic packet is a
   broadcast and routers do not forward it across subnets).
 - **2.4 GHz WiFi** (the ESP32 does not support 5 GHz).
-- Wake-on-LAN enabled on the PC:
-  - **BIOS/UEFI:** enable "Wake on LAN" / "Power On by PCIe".
-  - **Windows:** in the NIC driver, enable "Wake on Magic Packet" and "Enable PME",
-    and disable "Fast Startup" (Control Panel → Power Options).
+- Wake-on-LAN enabled on the PC, plus its MAC address and a stable IP — see
+  [docs/pc-setup.md](docs/pc-setup.md).
 - A Telegram bot token and your chat id — see
   [docs/telegram-setup.md](docs/telegram-setup.md).
 
@@ -51,6 +49,9 @@ Then, in your bot chat, send `/on`. After ~40 s send `/status` to confirm.
 | `TELEGRAM_CHAT_ID`   | Your chat id (from @userinfobot); the only one allowed.  |
 | `PC_MAC`             | Target PC Ethernet MAC (`AA:BB:CC:DD:EE:FF`).            |
 | `PC_IP`              | Target PC local IP (for `/status`); reserve it via DHCP. |
+
+How to obtain both values, and how to keep the IP stable, is covered in
+[docs/pc-setup.md](docs/pc-setup.md).
 
 Secrets are never committed: `.env` is in `.gitignore` and the values are injected
 at build time through `build_flags` (`${sysenv.*}`).
