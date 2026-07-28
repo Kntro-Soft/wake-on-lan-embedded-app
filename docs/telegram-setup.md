@@ -39,6 +39,8 @@ on - Power up the PC (sends the magic packet)
 status - Check whether the PC is on
 config - Show the active configuration
 setip - Change the target IP, e.g. /setip 192.168.1.50
+uptime - Show ESP32 uptime and last reset reason
+reboot - Restart the ESP32
 help - Show help
 ```
 

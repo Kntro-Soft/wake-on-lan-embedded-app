@@ -11,3 +11,5 @@ static const int CMD_WAKE_ID   = 0;  // /on      -> send magic packet
 static const int CMD_STATUS_ID = 1;  // /status  -> ping the PC
 static const int CMD_SET_IP_ID = 2;  // /setip   -> change the target IP (persisted)
 static const int CMD_CONFIG_ID = 3;  // /config  -> report the active configuration
+static const int CMD_UPTIME_ID = 4;  // /uptime  -> report uptime and last reset reason
+static const int CMD_REBOOT_ID = 5;  // /reboot  -> restart the ESP32

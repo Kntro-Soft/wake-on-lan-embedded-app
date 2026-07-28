@@ -33,6 +33,10 @@ CommandKind kindForToken(const char* token, std::size_t len) {
         return CommandKind::SetIp;
     if (tokenEquals(token, len, "/config"))
         return CommandKind::Config;
+    if (tokenEquals(token, len, "/uptime"))
+        return CommandKind::Uptime;
+    if (tokenEquals(token, len, "/reboot"))
+        return CommandKind::Reboot;
     return CommandKind::None;
 }
 
@@ -127,6 +131,34 @@ bool parseIpv4(const char* text, uint8_t out[4]) {
 bool isValidIpv4(const char* text) {
     uint8_t scratch[4];
     return parseIpv4(text, scratch);
+}
+
+Uptime computeUptime(uint32_t totalSeconds) {
+    Uptime result;
+    result.days    = totalSeconds / 86400;
+    result.hours   = static_cast<uint8_t>((totalSeconds % 86400) / 3600);
+    result.minutes = static_cast<uint8_t>((totalSeconds % 3600) / 60);
+    return result;
+}
+
+const char* resetReasonText(int rawReason) {
+    // Positional mirror of ESP-IDF's esp_reset_reason_t (esp_system.h).
+    static const char* const reasons[] = {
+        "Unknown",                     // ESP_RST_UNKNOWN
+        "Power-on",                    // ESP_RST_POWERON
+        "External pin",                // ESP_RST_EXT
+        "Software restart",            // ESP_RST_SW
+        "Exception/panic",             // ESP_RST_PANIC
+        "Interrupt watchdog",          // ESP_RST_INT_WDT
+        "Task watchdog",               // ESP_RST_TASK_WDT
+        "Other watchdog",              // ESP_RST_WDT
+        "Deep sleep wake",             // ESP_RST_DEEPSLEEP
+        "Brownout (power dip)",        // ESP_RST_BROWNOUT
+        "SDIO",                        // ESP_RST_SDIO
+    };
+    constexpr int reasonCount = sizeof(reasons) / sizeof(reasons[0]);
+    if (rawReason < 0 || rawReason >= reasonCount) return "Unknown";
+    return reasons[rawReason];
 }
 
 }  // namespace wol_core

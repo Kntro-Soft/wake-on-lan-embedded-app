@@ -12,6 +12,10 @@ and the versioning follows [Semantic Versioning](https://semver.org/).
 - `/config` command reporting the active MAC, target IP and WiFi signal.
 - `/setip <ip>` command to re-target `/status` at runtime, persisted in NVS flash
   so it survives reboots and overrides the compile-time `PC_IP`.
+- `/uptime` command reporting time since boot and the last reset reason
+  (power-on, brownout, watchdog, panic...), for diagnosing unexpected restarts.
+- `/reboot` command to restart the ESP32 remotely.
+- Free heap reported in `/config`, to catch a memory leak before it causes a crash.
 - Authorized `chat_id` filter as a security layer.
 - Automatic WiFi reconnection.
 - Architecture based on the Modest IoT Nano-framework (Device/Actuator/Sensor).

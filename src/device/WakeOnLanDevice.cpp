@@ -2,7 +2,8 @@
 #include "config/app_commands.h"
 
 #include <WiFi.h>
-#include <wol_core.h>  // IPv4 validation (pure logic, testable on the host)
+#include <esp_system.h>
+#include <wol_core.h>  // IPv4 validation, uptime and reset-reason formatting (pure logic, testable on the host)
 
 WakeOnLanDevice::WakeOnLanDevice(ICommunication* comm, ConfigStore* store,
                                  const char* targetMac, IPAddress defaultIp)
@@ -47,6 +48,10 @@ void WakeOnLanDevice::handle(Command command, const char* arg) {
         applySetIp(arg);
     } else if (command.id == CMD_CONFIG_ID) {
         reportConfig();
+    } else if (command.id == CMD_UPTIME_ID) {
+        reportUptime();
+    } else if (command.id == CMD_REBOOT_ID) {
+        reboot();
     }
 }
 
@@ -76,9 +81,30 @@ void WakeOnLanDevice::reportConfig() {
     // Make it obvious whether the IP is the compiled default or a stored override.
     message += (pinger.getTargetIp() == defaultIp) ? " (from .env)\n" : " (saved)\n";
     message += "ESP32 IP:   " + WiFi.localIP().toString() + "\n";
-    message += "WiFi:       " + WiFi.SSID() + " (" + String(WiFi.RSSI()) + " dBm)";
+    message += "WiFi:       " + WiFi.SSID() + " (" + String(WiFi.RSSI()) + " dBm)\n";
+    message += "Free heap:  " + String(ESP.getFreeHeap() / 1024) + " KB / " +
+               String(ESP.getHeapSize() / 1024) + " KB";
 
     comm->notify(message);
+}
+
+void WakeOnLanDevice::reportUptime() {
+    if (comm == nullptr) return;
+
+    const wol_core::Uptime up = wol_core::computeUptime(millis() / 1000);
+    char line[48];
+    snprintf(line, sizeof(line), "Uptime: %ud %uh %um", up.days, up.hours, up.minutes);
+
+    String message = String(line) + "\n";
+    message += "Last reset: " + String(wol_core::resetReasonText(esp_reset_reason()));
+
+    comm->notify(message);
+}
+
+void WakeOnLanDevice::reboot() {
+    if (comm != nullptr) comm->notify("Rebooting...");
+    delay(300);  // give the notify() request time to leave before WiFi drops
+    ESP.restart();
 }
 
 void WakeOnLanDevice::on(Event event) {

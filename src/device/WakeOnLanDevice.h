@@ -33,6 +33,8 @@ public:
 private:
     void applySetIp(const char* arg);
     void reportConfig();
+    void reportUptime();
+    void reboot();
 
     ICommunication* comm;
     ConfigStore* store;

@@ -112,9 +112,17 @@ at build time through `build_flags` (`${sysenv.*}`).
 |---------------|-----------------------------------------------------------|
 | `/on`         | Send the magic packet to power up the PC.                 |
 | `/status`     | Ping the PC and report whether it is on.                  |
-| `/config`     | Show the active configuration (MAC, target IP, WiFi).     |
+| `/config`     | Show the active configuration (MAC, target IP, WiFi, free heap). |
 | `/setip <ip>` | Change the target IP and save it to flash.                |
-| `/help`       | Show the available commands.                              |
+| `/uptime`     | Show how long the ESP32 has been running and why it last reset. |
+| `/reboot`     | Restart the ESP32.                                         |
+| `/help`       | Show the available commands.                               |
+
+`/uptime` and `/reboot` are about the **ESP32 itself**, not the PC — `/status`
+tells you whether the PC answers ping, `/uptime` tells you whether the ESP32
+has been running continuously or restarted unexpectedly (e.g. `Brownout (power
+dip)` from a weak USB charger, or `Task watchdog` from a hang). If you ever see
+an uptime far shorter than expected, that reason is the first thing to check.
 
 `/setip` exists because only `/status` depends on the IP — the magic packet is a
 broadcast matched by MAC, so waking the PC never needs it. If your PC's DHCP
